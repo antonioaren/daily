@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String
+  googleTokens Json?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  tasks        Task[]
+  habituals    Habitual[]
+}
+
+model Task {
+  id              String    @id @default(uuid())
+  title           String
+  date            DateTime  @db.Date
+  time            String?
+  duration        Int?
+  isImportant     Boolean   @default(false)
+  isCompleted     Boolean   @default(false)
+  dueDate         DateTime? @db.Date
+  calendarEventId String?
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([userId, date])
+}
+
+model Habitual {
+  id         String   @id @default(uuid())
+  title      String
+  duration   Int
+  daysOfWeek Int[]
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+}

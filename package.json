@@ -1,0 +1,18 @@
+{
+  "name": "daily-planner",
+  "private": true,
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "test": "turbo test",
+    "lint": "turbo lint",
+    "db:generate": "pnpm --filter @daily/database generate",
+    "db:migrate": "pnpm --filter @daily/database migrate",
+    "db:studio": "pnpm --filter @daily/database studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0"
+  },
+  "packageManager": "pnpm@9.15.0"
+}

@@ -6,7 +6,9 @@ const config: Config = {
     "^.+\\.tsx?$": [
       "ts-jest",
       {
-        tsconfig: "tsconfig.json",
+        tsconfig: {
+          jsx: "react-jsx",
+        },
       },
     ],
   },
@@ -14,8 +16,8 @@ const config: Config = {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@daily/shared$": "<rootDir>/../../packages/shared/src/index.ts",
   },
-  setupFiles: ["@testing-library/jest-dom"],
-  testPathPattern: "tests/",
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+  testMatch: ["<rootDir>/tests/**/*.{test,spec}.{ts,tsx}"],
 };
 
 export default config;

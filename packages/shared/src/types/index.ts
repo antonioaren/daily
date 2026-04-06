@@ -1,6 +1,7 @@
 export interface User {
   id: string;
   email: string;
+  googleConnected?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

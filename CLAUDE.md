@@ -37,6 +37,14 @@ pnpm db:studio            # Open Prisma Studio
 - Frontend state managed with Zustand stores
 - API calls through typed fetch wrapper in `apps/web/src/lib/api.ts`
 
+## Docker
+```bash
+docker compose up -d              # Start DB + API + Web
+docker compose up -d db           # Start only PostgreSQL
+docker compose down               # Stop all
+docker compose down -v            # Stop all and delete DB data
+```
+
 ## Environment Variables
 Copy `.env.example` to `.env` in `apps/api/` and fill in:
 - `DATABASE_URL` — PostgreSQL connection string

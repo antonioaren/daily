@@ -2,8 +2,17 @@
   "name": "@daily/database",
   "version": "0.0.1",
   "private": true,
-  "main": "./src/client.ts",
+  "type": "module",
+  "main": "./dist/client.js",
   "types": "./src/client.ts",
+  "exports": {
+    ".": {
+      "types": "./src/client.ts",
+      "import": "./dist/client.js",
+      "require": "./dist/client.js",
+      "default": "./dist/client.js"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "generate": "prisma generate",
@@ -15,6 +24,7 @@
     "@prisma/client": "^6.2.0"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "prisma": "^6.2.0",
     "typescript": "^5.7.0"
   }

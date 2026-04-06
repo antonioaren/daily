@@ -1,9 +1,15 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import { google } from "googleapis";
 import { prisma } from "@daily/database";
 import type { AuthTokens } from "@daily/shared";
 import { env } from "../config/env.js";
+
+const GOOGLE_SCOPES = [
+  "https://www.googleapis.com/auth/calendar",
+  "https://www.googleapis.com/auth/userinfo.email",
+  "https://www.googleapis.com/auth/userinfo.profile",
+];
 
 export async function register(email: string, password: string) {
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -19,14 +25,21 @@ export async function register(email: string, password: string) {
     data: { email, passwordHash },
   });
 
+  const tokens = generateTokens(user.id);
   const { passwordHash: _, ...userWithoutPassword } = user;
-  return userWithoutPassword;
+  return { user: { ...userWithoutPassword, googleConnected: !!user.googleTokens }, ...tokens };
 }
 
 export async function login(email: string, password: string) {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
     const error = new Error("Invalid email or password");
+    (error as any).statusCode = 401;
+    throw error;
+  }
+
+  if (!user.passwordHash) {
+    const error = new Error("This account uses Google sign-in. Please sign in with Google.");
     (error as any).statusCode = 401;
     throw error;
   }
@@ -41,17 +54,17 @@ export async function login(email: string, password: string) {
   const tokens = generateTokens(user.id);
   const { passwordHash: _, ...userWithoutPassword } = user;
 
-  return { user: userWithoutPassword, ...tokens };
+  return { user: { ...userWithoutPassword, googleConnected: !!user.googleTokens }, ...tokens };
 }
 
 export function generateTokens(userId: string): AuthTokens {
   const accessToken = jwt.sign({ userId }, env.JWT_SECRET, {
     expiresIn: env.JWT_EXPIRY,
-  });
+  } as SignOptions);
 
   const refreshToken = jwt.sign({ userId }, env.JWT_REFRESH_SECRET, {
     expiresIn: env.JWT_REFRESH_EXPIRY,
-  });
+  } as SignOptions);
 
   return { accessToken, refreshToken };
 }
@@ -63,7 +76,7 @@ export async function refreshToken(token: string) {
     };
     const accessToken = jwt.sign({ userId: payload.userId }, env.JWT_SECRET, {
       expiresIn: env.JWT_EXPIRY,
-    });
+    } as SignOptions);
     return { accessToken };
   } catch {
     const error = new Error("Invalid refresh token");
@@ -80,13 +93,13 @@ function getOAuth2Client() {
   );
 }
 
-export function getGoogleAuthUrl(userId: string): string {
+export function getGoogleAuthUrl(state: { flow: "signin" } | { flow: "link"; userId: string }): string {
   const oauth2Client = getOAuth2Client();
 
   return oauth2Client.generateAuthUrl({
     access_type: "offline",
-    scope: ["https://www.googleapis.com/auth/calendar"],
-    state: userId,
+    scope: GOOGLE_SCOPES,
+    state: JSON.stringify(state),
     prompt: "consent",
   });
 }
@@ -101,4 +114,43 @@ export async function handleGoogleCallback(code: string, userId: string) {
   });
 
   return tokens;
+}
+
+export async function handleGoogleSignIn(code: string) {
+  const oauth2Client = getOAuth2Client();
+  const { tokens } = await oauth2Client.getToken(code);
+  oauth2Client.setCredentials(tokens);
+
+  const oauth2 = google.oauth2({ version: "v2", auth: oauth2Client });
+  const { data: googleUser } = await oauth2.userinfo.get();
+
+  if (!googleUser.email) {
+    const error = new Error("Could not get email from Google");
+    (error as any).statusCode = 400;
+    throw error;
+  }
+
+  let user = await prisma.user.findUnique({ where: { email: googleUser.email } });
+
+  if (user) {
+    user = await prisma.user.update({
+      where: { id: user.id },
+      data: { googleTokens: tokens as any },
+    });
+  } else {
+    user = await prisma.user.create({
+      data: {
+        email: googleUser.email,
+        googleTokens: tokens as any,
+      },
+    });
+  }
+
+  const jwtTokens = generateTokens(user.id);
+  const { passwordHash: _, ...userWithoutPassword } = user;
+
+  return {
+    user: { ...userWithoutPassword, googleConnected: true },
+    ...jwtTokens,
+  };
 }

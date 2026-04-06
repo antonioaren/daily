@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import type { Task } from "@daily/shared";
 import { formatDuration } from "@daily/shared";
 import { useTasks } from "@/hooks/useTasks";
+import { TaskEditModal } from "./TaskEditModal";
 
 interface TaskCardProps {
   task: Task;
@@ -11,6 +13,7 @@ interface TaskCardProps {
 
 export function TaskCard({ task }: TaskCardProps) {
   const { updateTask, deleteTask } = useTasks();
+  const [isEditing, setIsEditing] = useState(false);
 
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
@@ -76,7 +79,11 @@ export function TaskCard({ task }: TaskCardProps) {
 
       {/* Title */}
       <span
-        className={`flex-1 text-sm truncate ${
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsEditing(true);
+        }}
+        className={`flex-1 text-sm truncate cursor-pointer hover:text-amber-light transition-colors ${
           task.isCompleted
             ? "line-through text-navy-500"
             : "text-white"
@@ -95,7 +102,7 @@ export function TaskCard({ task }: TaskCardProps) {
       {/* Due date badge */}
       {task.dueDate && (
         <span className="flex-shrink-0 text-xs px-1.5 py-0.5 bg-navy-800 text-amber-light/70 rounded">
-          {task.dueDate}
+          {task.dueDate.slice(0, 10)}
         </span>
       )}
 
@@ -146,6 +153,14 @@ export function TaskCard({ task }: TaskCardProps) {
           />
         </svg>
       </button>
+
+      {isEditing && (
+        <TaskEditModal
+          task={task}
+          onSave={updateTask}
+          onClose={() => setIsEditing(false)}
+        />
+      )}
     </div>
   );
 }

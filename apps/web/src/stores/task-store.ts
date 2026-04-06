@@ -17,6 +17,7 @@ interface TaskActions {
   createTask: (data: CreateTaskInput) => Promise<void>;
   updateTask: (id: string, data: UpdateTaskInput) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
+  reorderTasks: (taskIds: string[]) => Promise<void>;
   setSelectedDate: (date: string) => void;
   navigateDay: (direction: "prev" | "next") => void;
 }
@@ -91,6 +92,29 @@ export const useTaskStore = create<TaskState & TaskActions>((set, get) => ({
       set({ tasks: previousTasks });
       set({
         error: error instanceof Error ? error.message : "Failed to delete task",
+      });
+    }
+  },
+
+  reorderTasks: async (taskIds: string[]) => {
+    const previousTasks = get().tasks;
+    // Optimistic update: reorder tasks to match taskIds order
+    set((state) => ({
+      tasks: state.tasks.map((task) => {
+        const newIndex = taskIds.indexOf(task.id);
+        if (newIndex !== -1) {
+          return { ...task, sortOrder: newIndex };
+        }
+        return task;
+      }),
+    }));
+
+    try {
+      await taskApi.reorder(taskIds);
+    } catch (error) {
+      set({ tasks: previousTasks });
+      set({
+        error: error instanceof Error ? error.message : "Failed to reorder tasks",
       });
     }
   },

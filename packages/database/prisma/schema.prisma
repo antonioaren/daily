@@ -27,6 +27,7 @@ model Task {
   isImportant     Boolean   @default(false)
   isCompleted     Boolean   @default(false)
   dueDate         DateTime? @db.Date
+  sortOrder       Int       @default(0)
   calendarEventId String?
   userId          String
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)

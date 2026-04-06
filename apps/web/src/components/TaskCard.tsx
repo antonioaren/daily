@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { useDraggable } from "@dnd-kit/core";
+import React, { useState } from "react";
+import { useDraggable, type DraggableAttributes, type DraggableSyntheticListeners } from "@dnd-kit/core";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import type { Task } from "@daily/shared";
 import { formatDuration } from "@daily/shared";
 import { useTasks } from "@/hooks/useTasks";
@@ -9,23 +11,30 @@ import { TaskEditModal } from "./TaskEditModal";
 
 interface TaskCardProps {
   task: Task;
+  fillHeight?: boolean;
 }
 
-export function TaskCard({ task }: TaskCardProps) {
+interface TaskCardBaseProps {
+  task: Task;
+  nodeRef: (node: HTMLElement | null) => void;
+  style: React.CSSProperties | undefined;
+  listeners: DraggableSyntheticListeners;
+  attributes: DraggableAttributes;
+  isDragging: boolean;
+  fillHeight?: boolean;
+}
+
+function TaskCardBase({
+  task,
+  nodeRef,
+  style,
+  listeners,
+  attributes,
+  isDragging,
+  fillHeight,
+}: TaskCardBaseProps) {
   const { updateTask, deleteTask } = useTasks();
   const [isEditing, setIsEditing] = useState(false);
-
-  const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useDraggable({
-      id: task.id,
-      data: { task },
-    });
-
-  const style = transform
-    ? {
-        transform: `translate(${transform.x}px, ${transform.y}px)`,
-      }
-    : undefined;
 
   function toggleCompleted() {
     updateTask(task.id, { isCompleted: !task.isCompleted });
@@ -37,11 +46,13 @@ export function TaskCard({ task }: TaskCardProps) {
 
   return (
     <div
-      ref={setNodeRef}
+      ref={nodeRef}
       style={style}
       {...listeners}
       {...attributes}
-      className={`group flex items-center gap-2 p-2.5 rounded-lg border transition-all cursor-grab active:cursor-grabbing ${
+      className={`group flex items-start gap-2 p-2.5 rounded-lg border transition-all cursor-grab active:cursor-grabbing ${
+        fillHeight ? "h-full" : ""
+      } ${
         isDragging
           ? "opacity-50 border-amber bg-navy-600 shadow-lg"
           : "border-navy-600 bg-navy-700 hover:border-amber/50 hover:bg-navy-600"
@@ -162,5 +173,59 @@ export function TaskCard({ task }: TaskCardProps) {
         />
       )}
     </div>
+  );
+}
+
+export function TaskCard({ task, fillHeight }: TaskCardProps) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } =
+    useDraggable({
+      id: task.id,
+      data: { task },
+    });
+
+  const style = transform
+    ? { transform: `translate(${transform.x}px, ${transform.y}px)` }
+    : undefined;
+
+  return (
+    <TaskCardBase
+      task={task}
+      nodeRef={setNodeRef}
+      style={style}
+      listeners={listeners}
+      attributes={attributes}
+      isDragging={isDragging}
+      fillHeight={fillHeight}
+    />
+  );
+}
+
+export function SortableTaskCard({ task }: TaskCardProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: task.id,
+    data: { task },
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <TaskCardBase
+      task={task}
+      nodeRef={setNodeRef}
+      style={style}
+      listeners={listeners}
+      attributes={attributes}
+      isDragging={isDragging}
+    />
   );
 }

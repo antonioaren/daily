@@ -133,6 +133,12 @@ export const taskApi = {
     apiFetch<void>(`/api/tasks/${id}`, {
       method: "DELETE",
     }),
+
+  reorder: (taskIds: string[]) =>
+    apiFetch<void>("/api/tasks/reorder", {
+      method: "PUT",
+      body: JSON.stringify({ taskIds }),
+    }),
 };
 
 // Habitual API

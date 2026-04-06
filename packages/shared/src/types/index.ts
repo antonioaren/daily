@@ -15,6 +15,7 @@ export interface Task {
   isImportant: boolean;
   isCompleted: boolean;
   dueDate: string | null; // YYYY-MM-DD
+  sortOrder: number;
   calendarEventId: string | null;
   userId: string;
   createdAt: Date;

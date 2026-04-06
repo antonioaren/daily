@@ -1,8 +1,9 @@
 "use client";
 
 import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useTasks } from "@/hooks/useTasks";
-import { TaskCard } from "./TaskCard";
+import { SortableTaskCard } from "./TaskCard";
 import { TaskInput } from "./TaskInput";
 
 export function InboxPanel() {
@@ -46,13 +47,20 @@ export function InboxPanel() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-2 space-y-1.5 min-h-[100px] max-h-[40vh]">
-        {inboxTasks.length === 0 ? (
-          <p className="text-center text-navy-500 text-xs py-4">
-            No tasks in inbox
-          </p>
-        ) : (
-          inboxTasks.map((task) => <TaskCard key={task.id} task={task} />)
-        )}
+        <SortableContext
+          items={inboxTasks.map((t) => t.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          {inboxTasks.length === 0 ? (
+            <p className="text-center text-navy-500 text-xs py-4">
+              No tasks in inbox
+            </p>
+          ) : (
+            inboxTasks.map((task) => (
+              <SortableTaskCard key={task.id} task={task} />
+            ))
+          )}
+        </SortableContext>
       </div>
 
       <TaskInput />

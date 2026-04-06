@@ -3,6 +3,7 @@ import {
   createTaskSchema,
   updateTaskSchema,
   dateQuerySchema,
+  reorderTasksSchema,
 } from "@daily/shared";
 import { validate } from "../middleware/validate.js";
 import { authMiddleware } from "../middleware/auth.js";
@@ -33,6 +34,19 @@ router.post(
     try {
       const task = await taskService.createTask(req.userId!, req.body);
       res.status(201).json(task);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.put(
+  "/reorder",
+  validate(reorderTasksSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await taskService.reorderTasks(req.userId!, req.body.taskIds);
+      res.status(204).send();
     } catch (err) {
       next(err);
     }

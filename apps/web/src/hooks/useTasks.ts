@@ -13,12 +13,13 @@ export function useTasks() {
     createTask,
     updateTask,
     deleteTask,
+    reorderTasks,
     setSelectedDate,
     navigateDay,
   } = useTaskStore();
 
   const inboxTasks = useMemo(
-    () => tasks.filter((t) => !t.time && !t.isImportant),
+    () => tasks.filter((t) => !t.time && !t.isImportant).sort((a, b) => a.sortOrder - b.sortOrder),
     [tasks]
   );
 
@@ -44,6 +45,7 @@ export function useTasks() {
     createTask,
     updateTask,
     deleteTask,
+    reorderTasks,
     setSelectedDate,
     navigateDay,
   };

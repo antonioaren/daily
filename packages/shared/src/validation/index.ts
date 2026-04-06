@@ -68,6 +68,10 @@ export const updateHabitualSchema = z.object({
   daysOfWeek: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
 });
 
+export const reorderTasksSchema = z.object({
+  taskIds: z.array(z.string().uuid()).min(1),
+});
+
 export const dateQuerySchema = z.object({
   date: z.string().regex(dateRegex, "Date must be YYYY-MM-DD"),
 });

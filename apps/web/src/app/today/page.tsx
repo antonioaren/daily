@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { DndContext, DragEndEvent, MouseSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core";
+import { DndContext, DragEndEvent, MouseSensor, TouchSensor, useSensor, useSensors, pointerWithin, rectIntersection, type CollisionDetection } from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
 import { useAuth } from "@/hooks/useAuth";
 import { useTasks } from "@/hooks/useTasks";
 import { DayNavigation } from "@/components/DayNavigation";
@@ -10,10 +11,18 @@ import { ImportantPanel } from "@/components/ImportantPanel";
 import { InboxPanel } from "@/components/InboxPanel";
 import { TimelinePanel } from "@/components/TimelinePanel";
 
+const customCollisionDetection: CollisionDetection = (args) => {
+  // First try pointerWithin — works best for cross-panel drops
+  const pointerCollisions = pointerWithin(args);
+  if (pointerCollisions.length > 0) return pointerCollisions;
+  // Fallback to rectIntersection for edge cases
+  return rectIntersection(args);
+};
+
 export default function TodayPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const { fetchTasks, updateTask, selectedDate } = useTasks();
+  const { fetchTasks, updateTask, reorderTasks, selectedDate, inboxTasks } = useTasks();
 
   const mouseSensor = useSensor(MouseSensor, {
     activationConstraint: { distance: 8 },
@@ -42,6 +51,21 @@ export default function TodayPage() {
     const taskId = active.id as string;
     const dropId = over.id as string;
 
+    // Check if this is a reorder within the inbox
+    const activeTask = active.data.current?.task;
+    const inboxIds = inboxTasks.map((t) => t.id);
+    const isActiveInbox = inboxIds.includes(taskId);
+    const isOverInbox = inboxIds.includes(dropId);
+
+    if (isActiveInbox && isOverInbox && taskId !== dropId) {
+      // Reorder within inbox
+      const oldIndex = inboxIds.indexOf(taskId);
+      const newIndex = inboxIds.indexOf(dropId);
+      const newOrder = arrayMove(inboxIds, oldIndex, newIndex);
+      reorderTasks(newOrder);
+      return;
+    }
+
     if (dropId === "inbox") {
       // Drop to inbox: clear time and unmark important
       updateTask(taskId, { time: null, isImportant: false });
@@ -64,7 +88,7 @@ export default function TodayPage() {
   }
 
   return (
-    <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+    <DndContext sensors={sensors} collisionDetection={customCollisionDetection} onDragEnd={handleDragEnd}>
       <div className="flex flex-col h-[calc(100vh-57px)]">
         <DayNavigation />
 

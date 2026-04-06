@@ -5,8 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-
 export default function RegisterPage() {
   const router = useRouter();
   const { register, error, isLoading, clearError } = useAuth();
@@ -65,7 +63,7 @@ export default function RegisterPage() {
         )}
 
         <a
-          href={`${API_URL}/api/auth/google/signin`}
+          href="/api/auth/google/signin"
           className="w-full py-2.5 bg-white hover:bg-gray-100 text-gray-800 font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 border border-gray-300"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">

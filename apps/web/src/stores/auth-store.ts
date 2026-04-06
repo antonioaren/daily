@@ -3,7 +3,6 @@
 import { create } from "zustand";
 import type { User } from "@daily/shared";
 import { authApi } from "@/lib/api";
-import { setTokens, clearTokens, getAccessToken } from "@/lib/auth";
 
 interface AuthState {
   user: User | null;
@@ -15,8 +14,8 @@ interface AuthState {
 interface AuthActions {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
-  logout: () => void;
-  checkAuth: () => void;
+  logout: () => Promise<void>;
+  checkAuth: () => Promise<void>;
   clearError: () => void;
 }
 
@@ -30,7 +29,6 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const data = await authApi.login(email, password);
-      setTokens(data.accessToken, data.refreshToken);
       set({ user: data.user, isAuthenticated: true, isLoading: false });
     } catch (error) {
       set({
@@ -45,7 +43,6 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const data = await authApi.register(email, password);
-      setTokens(data.accessToken, data.refreshToken);
       set({ user: data.user, isAuthenticated: true, isLoading: false });
     } catch (error) {
       set({
@@ -56,16 +53,20 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
     }
   },
 
-  logout: () => {
-    clearTokens();
+  logout: async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // Clear state even if API call fails
+    }
     set({ user: null, isAuthenticated: false });
   },
 
-  checkAuth: () => {
-    const token = getAccessToken();
-    if (token) {
-      set({ isAuthenticated: true });
-    } else {
+  checkAuth: async () => {
+    try {
+      const data = await authApi.me();
+      set({ user: data.user, isAuthenticated: true });
+    } catch {
       set({ isAuthenticated: false, user: null });
     }
   },

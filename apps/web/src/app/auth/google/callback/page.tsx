@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { setTokens } from "@/lib/auth";
 import { useAuthStore } from "@/stores/auth-store";
 
 export default function GoogleCallbackPage() {
@@ -10,17 +9,11 @@ export default function GoogleCallbackPage() {
   const checkAuth = useAuthStore((s) => s.checkAuth);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const accessToken = params.get("accessToken");
-    const refreshToken = params.get("refreshToken");
-
-    if (accessToken && refreshToken) {
-      setTokens(accessToken, refreshToken);
-      checkAuth();
+    // Cookies are already set by the server-side callback handler.
+    // Just refresh auth state and redirect.
+    checkAuth().then(() => {
       router.replace("/today");
-    } else {
-      router.replace("/login?error=google_auth_failed");
-    }
+    });
   }, [router, checkAuth]);
 
   return (

@@ -6,8 +6,6 @@ import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { HabitualManager } from "@/components/HabitualManager";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-
 export default function SettingsPage() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
@@ -68,7 +66,7 @@ export default function SettingsPage() {
           </div>
         ) : (
           <a
-            href={`${API_URL}/api/auth/google`}
+            href="/api/auth/google"
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-navy-700 hover:bg-navy-600 border border-navy-600 text-white font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">

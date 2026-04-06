@@ -16,37 +16,36 @@ services:
       timeout: 3s
       retries: 5
 
-  api:
+  web:
     build:
       context: .
-      dockerfile: apps/api/Dockerfile
+      dockerfile: apps/web/Dockerfile
     restart: unless-stopped
     ports:
-      - "3011:3001"
+      - "3010:3000"
     depends_on:
       db:
         condition: service_healthy
     environment:
-      PORT: 3001
       DATABASE_URL: postgresql://daily:daily_secret@db:5432/daily
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-refresh-in-production}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:3011/api/auth/google/callback}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3010}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:3010/api/auth/google/callback}
+      CRON_SECRET: ${CRON_SECRET:-cron-secret-change-me}
 
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-      args:
-        NEXT_PUBLIC_API_URL: http://localhost:3011
+  cron:
+    image: alpine:3.19
     restart: unless-stopped
-    ports:
-      - "3010:3000"
     depends_on:
-      - api
+      - web
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-cron-secret-change-me}
+    command: >
+      sh -c "apk add --no-cache curl &&
+      echo '0 0 * * * curl -sf -H \"Authorization: Bearer '$$CRON_SECRET'\" http://web:3000/api/cron/daily-rollover' | crontab - &&
+      crond -f"
 
 volumes:
   pgdata:

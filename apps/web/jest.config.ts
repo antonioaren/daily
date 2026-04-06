@@ -17,7 +17,7 @@ const config: Config = {
     "^@daily/shared$": "<rootDir>/../../packages/shared/src/index.ts",
   },
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
-  testMatch: ["<rootDir>/tests/**/*.{test,spec}.{ts,tsx}"],
+  testMatch: ["<rootDir>/tests/components/**/*.{test,spec}.{ts,tsx}"],
 };
 
 export default config;

@@ -6,23 +6,32 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "jest",
+    "test": "vitest run && jest",
+    "test:client": "jest",
+    "test:server": "vitest run",
     "lint": "echo 'No linter configured'"
   },
   "dependencies": {
     "@daily/shared": "workspace:*",
+    "@daily/database": "workspace:*",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zustand": "^5.0.0",
     "@dnd-kit/core": "^6.1.0",
     "@dnd-kit/sortable": "^8.0.0",
-    "@dnd-kit/utilities": "^3.2.0"
+    "@dnd-kit/utilities": "^3.2.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "googleapis": "^144.0.0",
+    "zod": "^3.23.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.7",
     "typescript": "^5.7.0",
     "tailwindcss": "^3.4.0",
     "postcss": "^8.4.0",
@@ -33,6 +42,7 @@
     "jest-environment-jsdom": "^29.7.0",
     "@types/jest": "^29.5.0",
     "ts-jest": "^29.2.0",
-    "ts-node": "^10.9.0"
+    "ts-node": "^10.9.0",
+    "vitest": "^2.1.0"
   }
 }
